@@ -1,0 +1,68 @@
+{
+  "scenario": "straight_baseline",
+  "description": "12 m straight arched coal-mine roadway with U-steel ribs for baseline 2D LiDAR SLAM & odometry verification.",
+  "spawn_pose": {
+    "x": 0.6,
+    "y": 0.0,
+    "z": 0.02,
+    "yaw": 0.0
+  },
+  "waypoints": [
+    {
+      "name": "start",
+      "x": 0.6,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "checkpoint_1",
+      "x": 4.2,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "checkpoint_2",
+      "x": 8.5,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "end_turn",
+      "x": 10.8,
+      "y": 0.0,
+      "yaw": 3.1416
+    }
+  ],
+  "hazards": {
+    "oil_water_zones": [],
+    "boulders": [],
+    "roof_delamination_zones": [],
+    "cracks": [
+      {
+        "id": "crack_roof_base_1",
+        "type": "crack",
+        "surface": "roof",
+        "x": 4.2,
+        "y": 0.0,
+        "z": 1.48,
+        "radius": 0.9,
+        "width_mm": 2.1,
+        "length_m": 0.45,
+        "growth_mm_per_day": 0.15
+      },
+      {
+        "id": "crack_wall_base_1",
+        "type": "crack",
+        "surface": "right_wall",
+        "x": 8.5,
+        "y": -0.78,
+        "z": 0.45,
+        "radius": 0.9,
+        "width_mm": 1.8,
+        "length_m": 0.35,
+        "growth_mm_per_day": 0.1
+      }
+    ],
+    "microseismic_zones": []
+  }
+}

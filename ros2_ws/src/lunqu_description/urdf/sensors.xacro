@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================================================================== -->
+  <!-- LD14P 2D Single-Line LiDAR (6 Hz, 667 beams/rev, 0.12 - 8.0 m)        -->
+  <!-- ===================================================================== -->
+  <gazebo reference="laser">
+    <sensor name="ld14p_lidar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>6.0</update_rate>
+      <topic>/scan</topic>
+      <gz_frame_id>laser</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>667</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0.0</min_angle>
+            <max_angle>0.0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.012</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================================================================== -->
+  <!-- Virtual 6-DoF IMU (100 Hz, enabled for EKF & microseismic baseline)   -->
+  <!-- ===================================================================== -->
+  <xacro:if value="$(arg enable_imu)">
+    <gazebo reference="imu_link">
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/imu/data</topic>
+        <gz_frame_id>imu_link</gz_frame_id>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0005</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.017</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ===================================================================== -->
+  <!-- Forward Ultrasonic Sensor (HC-SR04 equivalent via narrow-beam ray)    -->
+  <!-- ===================================================================== -->
+  <gazebo reference="sonar_link">
+    <sensor name="hcsr04_sonar" type="gpu_lidar">
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <topic>/sonar/scan</topic>
+      <gz_frame_id>sonar_link</gz_frame_id>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>5</samples>
+            <min_angle>-0.13</min_angle>
+            <max_angle>0.13</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.03</min>
+          <max>4.0</max>
+          <resolution>0.005</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===================================================================== -->
+  <!-- Inspection Cameras (Top Roof IMX219 + Side Wall USB + Optional RGB-D) -->
+  <!-- ===================================================================== -->
+  <xacro:if value="$(arg enable_cameras)">
+    <gazebo reference="top_cam_link">
+      <sensor name="top_roof_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <topic>/top_cam/image_raw</topic>
+        <gz_frame_id>top_cam_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.082</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.05</near><far>15.0</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="side_cam_link">
+      <sensor name="side_wall_camera" type="camera">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <topic>/side_cam/image_raw</topic>
+        <gz_frame_id>side_cam_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.22</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.05</near><far>15.0</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <xacro:if value="$(arg enable_rgbd)">
+    <gazebo reference="front_rgbd_link">
+      <sensor name="front_rgbd_camera" type="rgbd_camera">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <topic>/front_rgbd</topic>
+        <gz_frame_id>front_rgbd_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.396</horizontal_fov>
+          <image>
+            <width>320</width>
+            <height>240</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip><near>0.1</near><far>8.0</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+</robot>

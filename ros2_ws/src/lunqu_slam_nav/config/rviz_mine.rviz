@@ -1,0 +1,66 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Cell Size: 1.0
+      Plane Cell Count: 25
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Name: TF
+      Show Names: true
+    - Class: rviz_default_plugins/RobotModel
+      Enabled: true
+      Name: Lunqu Rover
+      Description Topic:
+        Value: /robot_description
+    - Class: rviz_default_plugins/LaserScan
+      Enabled: true
+      Name: LD14P Scan
+      Topic:
+        Value: /scan
+      Size (m): 0.04
+      Color: 255; 170; 40
+    - Class: rviz_default_plugins/Map
+      Enabled: true
+      Name: SLAM Map
+      Topic:
+        Value: /map
+    - Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Name: Hazard Semantic Keepout
+      Topic:
+        Value: /hazards/costmap_cloud
+      Size (m): 0.08
+      Color: 255; 45; 45
+    - Class: rviz_default_plugins/Odometry
+      Enabled: true
+      Name: Ground Truth Odom
+      Topic:
+        Value: /ground_truth/odom
+      Keep: 200
+    - Class: rviz_default_plugins/Odometry
+      Enabled: true
+      Name: EKF Filtered Odom
+      Topic:
+        Value: /odometry/filtered
+      Keep: 200
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 30
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 8.0
+      Focal Point:
+        X: 4.5
+        Y: 0.0
+        Z: 0.5
+      Pitch: 0.85
+      Yaw: 4.71

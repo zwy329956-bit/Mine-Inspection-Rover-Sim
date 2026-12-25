@@ -1,0 +1,184 @@
+{
+  "scenario": "complex_oil_rock",
+  "description": "L-bend coal-mine roadway with low-friction oil/water puddles, staggered rockfall boulders, gravel clusters, and coal-dust fog for SLAM + Nav2 obstacle avoidance.",
+  "spawn_pose": {
+    "x": 0.8,
+    "y": 0.0,
+    "z": 0.02,
+    "yaw": 0.0
+  },
+  "waypoints": [
+    {
+      "name": "start",
+      "x": 0.8,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "post_oil",
+      "x": 4.4,
+      "y": 0.25,
+      "yaw": 0.0
+    },
+    {
+      "name": "mid_slalom",
+      "x": 7.7,
+      "y": -0.2,
+      "yaw": 0.0
+    },
+    {
+      "name": "junction_entry",
+      "x": 11.8,
+      "y": 0.1,
+      "yaw": 1.5708
+    },
+    {
+      "name": "branch_goal",
+      "x": 12.1,
+      "y": 7.8,
+      "yaw": 1.5708
+    }
+  ],
+  "hazards": {
+    "oil_water_zones": [
+      {
+        "id": "oil_slick_left",
+        "type": "water_oil_inrush",
+        "fluid_type": "oil_water",
+        "x": 3.4,
+        "y": 0.35,
+        "length": 1.4,
+        "width": 0.95,
+        "yaw": 0.0,
+        "radius": 0.8459462157844315,
+        "mu": 0.11,
+        "inflow_lpm": 2.4,
+        "conductivity_us_cm": 1450.0,
+        "specular_index": 0.82
+      },
+      {
+        "id": "water_pool_mid",
+        "type": "water_oil_inrush",
+        "fluid_type": "water",
+        "x": 8.6,
+        "y": -0.05,
+        "length": 1.8,
+        "width": 1.55,
+        "yaw": 0.0,
+        "radius": 1.1876973520219702,
+        "mu": 0.21,
+        "inflow_lpm": 9.2,
+        "conductivity_us_cm": 1450.0,
+        "specular_index": 0.68
+      },
+      {
+        "id": "oil_mud_branch",
+        "type": "water_oil_inrush",
+        "fluid_type": "oil_water",
+        "x": 12.1,
+        "y": 4.5,
+        "length": 1.2,
+        "width": 1.4,
+        "yaw": 1.5708,
+        "radius": 0.9219544457292886,
+        "mu": 0.13,
+        "inflow_lpm": 3.8,
+        "conductivity_us_cm": 1450.0,
+        "specular_index": 0.82
+      }
+    ],
+    "boulders": [
+      {
+        "id": "boulder_1",
+        "category": "impassable_boulder",
+        "x": 4.9,
+        "y": -0.45,
+        "sx": 0.38,
+        "sy": 0.36,
+        "sz": 0.34,
+        "radius": 0.261725046566048
+      },
+      {
+        "id": "boulder_2",
+        "category": "impassable_boulder",
+        "x": 6.8,
+        "y": 0.48,
+        "sx": 0.42,
+        "sy": 0.38,
+        "sz": 0.36,
+        "radius": 0.2831960451701259
+      },
+      {
+        "id": "boulder_3",
+        "category": "impassable_boulder",
+        "x": 10.6,
+        "y": -0.42,
+        "sx": 0.35,
+        "sy": 0.35,
+        "sz": 0.32,
+        "radius": 0.24748737341529162
+      },
+      {
+        "id": "boulder_4",
+        "category": "impassable_boulder",
+        "x": 11.55,
+        "y": 6.2,
+        "sx": 0.4,
+        "sy": 0.36,
+        "sz": 0.35,
+        "radius": 0.26907248094147423
+      }
+    ],
+    "roof_delamination_zones": [
+      {
+        "id": "delam_watch_1",
+        "type": "roof_delamination",
+        "x": 6.6,
+        "y": 0.0,
+        "radius": 1.3,
+        "separation_mm": 24.0,
+        "rate_mm_per_hr": 1.8,
+        "anchor_tension_kn": 112.0
+      }
+    ],
+    "cracks": [
+      {
+        "id": "crack_roof_1",
+        "type": "crack",
+        "surface": "roof",
+        "x": 6.4,
+        "y": 0.1,
+        "z": 1.56,
+        "radius": 0.9,
+        "width_mm": 3.6,
+        "length_m": 0.55,
+        "growth_mm_per_day": 0.65
+      },
+      {
+        "id": "crack_wall_1",
+        "type": "crack",
+        "surface": "right_wall",
+        "x": 9.2,
+        "y": -0.96,
+        "z": 0.42,
+        "radius": 0.9,
+        "width_mm": 4.5,
+        "length_m": 0.48,
+        "growth_mm_per_day": 0.9
+      }
+    ],
+    "microseismic_zones": [
+      {
+        "id": "seismic_mild_1",
+        "type": "microseismic",
+        "x": 12.0,
+        "y": 5.5,
+        "radius": 2.2,
+        "energy_j": 450.0,
+        "peak_freq_hz": 45.0,
+        "event_rate_per_min": 3.0,
+        "b_value": 0.85
+      }
+    ]
+  }
+}

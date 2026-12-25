@@ -1,0 +1,313 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="lunqu_rover">
+
+  <!-- ===================================================================== -->
+  <!-- Configurable Arguments                                                -->
+  <!-- ===================================================================== -->
+  <xacro:arg name="use_sim" default="true"/>
+  <xacro:arg name="enable_imu" default="true"/>
+  <xacro:arg name="enable_rgbd" default="false"/>
+  <xacro:arg name="enable_arm" default="false"/>
+  <xacro:arg name="enable_cameras" default="true"/>
+  <xacro:arg name="effective_track_gauge" default="0.245"/>
+
+  <!-- ===================================================================== -->
+  <!-- Calibrated Lunqu Rover Constants (from zwy329956-bit/xunjianending)   -->
+  <!-- ===================================================================== -->
+  <xacro:property name="chassis_len" value="0.22"/>
+  <xacro:property name="chassis_wid" value="0.145"/>
+  <xacro:property name="chassis_hgt" value="0.085"/>
+  <xacro:property name="chassis_mass" value="2.8"/>
+
+  <!-- Physical track geometry: geometric gauge 0.185 m, wheel radius 0.0325 m -->
+  <xacro:property name="track_gauge" value="0.185"/>
+  <xacro:property name="wheel_radius" value="0.0325"/>
+  <xacro:property name="wheel_width" value="0.036"/>
+  <xacro:property name="wheel_mass" value="0.15"/>
+  <xacro:property name="wheel_x_offset" value="0.072"/>
+  <xacro:property name="chassis_z" value="0.075"/>
+
+  <!-- LD14P 2D LiDAR height from ground: 0.24 m (measured in tunnel docs) -->
+  <xacro:property name="lidar_x" value="0.02"/>
+  <xacro:property name="lidar_z" value="0.24"/>
+
+  <!-- Reusable Inertia Macros -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12.0}" ixy="0" ixz="0"
+               iyy="${m*(x*x+z*z)/12.0}" iyz="0"
+               izz="${m*(x*x+y*y)/12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="cyl_inertia" params="m r h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12.0}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r+h*h)/12.0}" iyz="0"
+               izz="${m*r*r/2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Materials -->
+  <material name="lunqu_blue"><color rgba="0.12 0.28 0.68 1.0"/></material>
+  <material name="lunqu_red"><color rgba="0.82 0.18 0.15 1.0"/></material>
+  <material name="lunqu_dark"><color rgba="0.14 0.15 0.17 1.0"/></material>
+  <material name="lunqu_acrylic"><color rgba="0.72 0.80 0.88 0.55"/></material>
+  <material name="lunqu_amber"><color rgba="0.96 0.74 0.35 1.0"/></material>
+  <material name="lunqu_screen"><color rgba="0.85 0.90 0.95 1.0"/></material>
+  <material name="lunqu_mint"><color rgba="0.60 0.82 0.68 1.0"/></material>
+
+  <!-- ===================================================================== -->
+  <!-- Base Footprint & Main Chassis                                         -->
+  <!-- ===================================================================== -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- base_link origin is at ground projection center to match real wheel_odom.py TF -->
+  <link name="base_link">
+    <!-- Main Aluminum/Acrylic Chassis Box -->
+    <visual name="chassis_body">
+      <origin xyz="0 0 ${chassis_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_len} ${chassis_wid} ${chassis_hgt}"/>
+      </geometry>
+      <material name="lunqu_blue"/>
+    </visual>
+
+    <!-- Upper Electronics Deck (STM32 + Pi 5 enclosure) -->
+    <visual name="upper_deck">
+      <origin xyz="-0.005 0 0.148" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.18 0.14 0.012"/>
+      </geometry>
+      <material name="lunqu_acrylic"/>
+    </visual>
+
+    <!-- Front Red Skid Guard & Roller Assembly (matching prototype) -->
+    <visual name="front_guard">
+      <origin xyz="0.135 0 0.095" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.055 0.155 0.032"/>
+      </geometry>
+      <material name="lunqu_red"/>
+    </visual>
+    <visual name="front_roller">
+      <origin xyz="0.165 0 0.115" rpy="${pi/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.022" length="0.145"/>
+      </geometry>
+      <material name="lunqu_mint"/>
+    </visual>
+
+    <!-- Rear 7-inch HDMI Kiosk Display Panel -->
+    <visual name="rear_hdmi_screen">
+      <origin xyz="-0.122 0 0.11" rpy="0 -0.22 0"/>
+      <geometry>
+        <box size="0.012 0.165 0.105"/>
+      </geometry>
+      <material name="lunqu_amber"/>
+    </visual>
+    <visual name="rear_hdmi_glass">
+      <origin xyz="-0.129 0 0.11" rpy="0 -0.22 0"/>
+      <geometry>
+        <box size="0.002 0.152 0.092"/>
+      </geometry>
+      <material name="lunqu_screen"/>
+    </visual>
+
+    <!-- Visual Left/Right Rubber Track Shrouds -->
+    <visual name="left_track_housing">
+      <origin xyz="0 ${track_gauge/2.0} ${wheel_radius + 0.012}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.195 ${wheel_width} 0.048"/>
+      </geometry>
+      <material name="lunqu_dark"/>
+    </visual>
+    <visual name="right_track_housing">
+      <origin xyz="0 ${-track_gauge/2.0} ${wheel_radius + 0.012}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.195 ${wheel_width} 0.048"/>
+      </geometry>
+      <material name="lunqu_dark"/>
+    </visual>
+
+    <!-- LiDAR Support Mast -->
+    <visual name="lidar_mast">
+      <origin xyz="${lidar_x} 0 0.19" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.065 0.075 0.072"/>
+      </geometry>
+      <material name="lunqu_blue"/>
+    </visual>
+
+    <!-- Collision Box (kept slightly raised for rock/bump clearance) -->
+    <collision name="chassis_collision">
+      <origin xyz="0.01 0 0.105" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.25 0.165 0.13"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0.078" rpy="0 0 0"/>
+      <mass value="${chassis_mass}"/>
+      <inertia ixx="0.014" ixy="0.0" ixz="0.0"
+               iyy="0.018" iyz="0.0"
+               izz="0.024"/>
+    </inertial>
+  </link>
+
+  <!-- ===================================================================== -->
+  <!-- Skid-Steer Equivalent Track Drive Wheels (4 contact bogies)           -->
+  <!-- Note: 4-wheel skid-steer cleanly reproduces tracked friction slip     -->
+  <!-- on oil/water patches (low mu) and uneven gravel bumps in DART/Bullet. -->
+  <!-- ===================================================================== -->
+  <xacro:macro name="track_wheel" params="name x_pos y_pos">
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="lunqu_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <xacro:cyl_inertia m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}"/>
+    </link>
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x_pos} ${y_pos} ${wheel_radius}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.02"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:track_wheel name="front_left_wheel"  x_pos="${wheel_x_offset}"  y_pos="${track_gauge/2.0}"/>
+  <xacro:track_wheel name="rear_left_wheel"   x_pos="${-wheel_x_offset}" y_pos="${track_gauge/2.0}"/>
+  <xacro:track_wheel name="front_right_wheel" x_pos="${wheel_x_offset}"  y_pos="${-track_gauge/2.0}"/>
+  <xacro:track_wheel name="rear_right_wheel"  x_pos="${-wheel_x_offset}" y_pos="${-track_gauge/2.0}"/>
+
+  <!-- ===================================================================== -->
+  <!-- Sensor Links (TF frames aligned with real hardware)                   -->
+  <!-- ===================================================================== -->
+
+  <!-- LD14P 2D LiDAR -->
+  <link name="laser">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.028" length="0.032"/>
+      </geometry>
+      <material name="lunqu_dark"/>
+    </visual>
+    <xacro:cyl_inertia m="0.12" r="0.028" h="0.032"/>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser"/>
+    <origin xyz="${lidar_x} 0 ${lidar_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Virtual 6-DoF IMU (ablation toggle for long straight tunnel SLAM & slip detection) -->
+  <link name="imu_link">
+    <xacro:box_inertia m="0.02" x="0.02" y="0.02" z="0.01"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.09" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Top Roof Inspection Camera (IMX219 CSI equivalent, pitched upward toward mine roof) -->
+  <link name="top_cam_link">
+    <visual>
+      <geometry><box size="0.022 0.028 0.022"/></geometry>
+      <material name="lunqu_dark"/>
+    </visual>
+    <xacro:box_inertia m="0.03" x="0.022" y="0.028" z="0.022"/>
+  </link>
+  <joint name="top_cam_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="top_cam_link"/>
+    <origin xyz="0.055 0 0.168" rpy="0 -1.15 0"/>
+  </joint>
+
+  <!-- Side Wall Inspection Camera (USB 1280x720 equivalent, looking at right rib wall) -->
+  <link name="side_cam_link">
+    <visual>
+      <geometry><box size="0.022 0.028 0.022"/></geometry>
+      <material name="lunqu_dark"/>
+    </visual>
+    <xacro:box_inertia m="0.03" x="0.022" y="0.028" z="0.022"/>
+  </link>
+  <joint name="side_cam_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="side_cam_link"/>
+    <origin xyz="0.0 -0.082 0.145" rpy="0 0 -1.5708"/>
+  </joint>
+
+  <!-- Front RGB-D / Hazard Perception Camera (for puddles/oil reflection & rock detection) -->
+  <link name="front_rgbd_link">
+    <visual>
+      <geometry><box size="0.024 0.075 0.024"/></geometry>
+      <material name="lunqu_dark"/>
+    </visual>
+    <xacro:box_inertia m="0.05" x="0.024" y="0.075" z="0.024"/>
+  </link>
+  <joint name="front_rgbd_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_rgbd_link"/>
+    <origin xyz="0.128 0 0.142" rpy="0 0.18 0"/>
+  </joint>
+
+  <!-- Front Ultrasonic Rangefinder (HC-SR04) -->
+  <link name="sonar_link">
+    <xacro:box_inertia m="0.015" x="0.015" y="0.045" z="0.02"/>
+  </link>
+  <joint name="sonar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="sonar_link"/>
+    <origin xyz="0.132 0 0.072" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Reserved Flange for Future Manipulator (Teacher Direction #2: Arm + VLA) -->
+  <link name="arm_mount_link">
+    <visual>
+      <geometry><cylinder radius="0.026" length="0.008"/></geometry>
+      <material name="lunqu_amber"/>
+    </visual>
+    <xacro:cyl_inertia m="0.04" r="0.026" h="0.008"/>
+  </link>
+  <joint name="arm_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="arm_mount_link"/>
+    <origin xyz="0.075 0 0.158" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Optional Inspection Manipulator Stub (enable_arm:=true) -->
+  <xacro:include filename="$(find lunqu_description)/urdf/inspection_arm_stub.xacro"/>
+  <xacro:if value="$(arg enable_arm)">
+    <xacro:lunqu_inspection_arm parent="arm_mount_link"/>
+  </xacro:if>
+
+  <!-- Gazebo Harmonic Physics & Sensor Plugins -->
+  <xacro:if value="$(arg use_sim)">
+    <xacro:include filename="$(find lunqu_description)/urdf/lunqu_gazebo.xacro"/>
+    <xacro:include filename="$(find lunqu_description)/urdf/sensors.xacro"/>
+  </xacro:if>
+
+</robot>

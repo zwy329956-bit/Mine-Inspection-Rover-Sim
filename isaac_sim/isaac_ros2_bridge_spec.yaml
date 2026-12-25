@@ -1,0 +1,39 @@
+# Isaac Sim <-> ROS 2 Jazzy Topic Parity Specification
+# Keep OmniGraph ROS 2 Bridge topics identical to Gazebo Harmonic (gz_bridge.yaml)
+# so lunqu_slam_nav (Cartographer + EKF + Nav2), lunqu_hazards, lunqu_agent, and
+# lunqu_vla_interface switch from Gazebo to Isaac Sim with ZERO code changes!
+
+ros2_bridge_contract:
+  clock:          {topic: "/clock",              type: "rosgraph_msgs/msg/Clock",    direction: "SIM_TO_ROS"}
+  cmd_vel:        {topic: "/cmd_vel",            type: "geometry_msgs/msg/Twist",    direction: "ROS_TO_SIM"}
+  lidar_2d:       {topic: "/scan",               type: "sensor_msgs/msg/LaserScan",  direction: "SIM_TO_ROS", rtx_config: "LD14P_6Hz_667beams"}
+  imu:            {topic: "/imu/data",           type: "sensor_msgs/msg/Imu",        direction: "SIM_TO_ROS", rate_hz: 100}
+  wheel_odom:     {topic: "/wheel/odom",         type: "nav_msgs/msg/Odometry",      direction: "SIM_TO_ROS", rate_hz: 20}
+  gt_odom:        {topic: "/ground_truth/odom",  type: "nav_msgs/msg/Odometry",      direction: "SIM_TO_ROS", rate_hz: 20}
+  top_camera:     {topic: "/top_cam/image_raw",  type: "sensor_msgs/msg/Image",      direction: "SIM_TO_ROS", resolution: [640, 480]}
+  side_camera:    {topic: "/side_cam/image_raw", type: "sensor_msgs/msg/Image",      direction: "SIM_TO_ROS", resolution: [640, 480]}
+  front_rgbd_rgb: {topic: "/front_rgbd/image",   type: "sensor_msgs/msg/Image",      direction: "SIM_TO_ROS", resolution: [640, 480]}
+  front_rgbd_dep: {topic: "/front_rgbd/depth",   type: "sensor_msgs/msg/Image",      direction: "SIM_TO_ROS", resolution: [640, 480]}
+  joint_states:   {topic: "/joint_states",       type: "sensor_msgs/msg/JointState", direction: "SIM_TO_ROS"}
+
+rtx_material_presets:
+  coal_wall:
+    roughness: 0.92
+    metallic: 0.02
+    base_color: [0.09, 0.085, 0.08]
+  oil_water_puddle:
+    roughness: 0.06      # Mirror-like specular reflection of rover headlight
+    metallic: 0.18
+    ior: 1.46            # Oil-film refractive sheen
+    static_friction: 0.12
+    dynamic_friction: 0.09
+  mine_water_pool:
+    roughness: 0.08
+    metallic: 0.04
+    ior: 1.33
+    static_friction: 0.22
+    dynamic_friction: 0.18
+  wet_rockfall:
+    roughness: 0.55
+    static_friction: 0.82
+    dynamic_friction: 0.72

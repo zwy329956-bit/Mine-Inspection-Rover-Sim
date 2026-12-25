@@ -1,0 +1,198 @@
+{
+  "scenario": "disaster_multimodal",
+  "description": "Multi-source mine disaster scenario combining roof delamination, water/oil inrush, microseismic precursor, roof cracks, and rockfall for Agent Skill orchestration & dynamic prediction.",
+  "spawn_pose": {
+    "x": 0.8,
+    "y": 0.0,
+    "z": 0.02,
+    "yaw": 0.0
+  },
+  "waypoints": [
+    {
+      "name": "start",
+      "x": 0.8,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "zoneA_oil_rock",
+      "x": 3.6,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "zoneB_water_inrush",
+      "x": 7.5,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "zoneC_roof_collapse_risk",
+      "x": 11.5,
+      "y": 0.0,
+      "yaw": 0.0
+    },
+    {
+      "name": "junction_corner",
+      "x": 15.0,
+      "y": 0.0,
+      "yaw": 1.5708
+    },
+    {
+      "name": "branch_safe_shelter",
+      "x": 15.0,
+      "y": 5.5,
+      "yaw": 1.5708
+    }
+  ],
+  "hazards": {
+    "oil_water_zones": [
+      {
+        "id": "zoneA_oil_slick",
+        "type": "water_oil_inrush",
+        "fluid_type": "oil_water",
+        "x": 3.6,
+        "y": 0.25,
+        "length": 1.5,
+        "width": 1.1,
+        "yaw": 0.0,
+        "radius": 0.9300537618869138,
+        "mu": 0.1,
+        "inflow_lpm": 3.0,
+        "conductivity_us_cm": 1450.0,
+        "specular_index": 0.82
+      },
+      {
+        "id": "zoneB_water_inrush",
+        "type": "water_oil_inrush",
+        "fluid_type": "water",
+        "x": 7.5,
+        "y": 0.0,
+        "length": 2.0,
+        "width": 1.7,
+        "yaw": 0.0,
+        "radius": 1.3124404748406686,
+        "mu": 0.18,
+        "inflow_lpm": 24.5,
+        "conductivity_us_cm": 2350.0,
+        "specular_index": 0.85
+      }
+    ],
+    "boulders": [
+      {
+        "id": "zoneA_rock_1",
+        "category": "impassable_boulder",
+        "x": 4.7,
+        "y": -0.45,
+        "sx": 0.4,
+        "sy": 0.35,
+        "sz": 0.34,
+        "radius": 0.26575364531836626
+      },
+      {
+        "id": "zoneB_rock_2",
+        "category": "impassable_boulder",
+        "x": 9.2,
+        "y": 0.46,
+        "sx": 0.36,
+        "sy": 0.34,
+        "sz": 0.32,
+        "radius": 0.24758836806279894
+      },
+      {
+        "id": "zoneC_roof_fall_rock",
+        "category": "impassable_boulder",
+        "x": 12.6,
+        "y": -0.35,
+        "sx": 0.44,
+        "sy": 0.42,
+        "sz": 0.38,
+        "radius": 0.30413812651491096
+      }
+    ],
+    "roof_delamination_zones": [
+      {
+        "id": "zoneB_delam_moderate",
+        "type": "roof_delamination",
+        "x": 7.5,
+        "y": 0.0,
+        "radius": 1.5,
+        "separation_mm": 28.0,
+        "rate_mm_per_hr": 2.2,
+        "anchor_tension_kn": 125.0
+      },
+      {
+        "id": "zoneC_delam_critical",
+        "type": "roof_delamination",
+        "x": 11.8,
+        "y": 0.0,
+        "radius": 2.0,
+        "separation_mm": 64.0,
+        "rate_mm_per_hr": 9.8,
+        "anchor_tension_kn": 178.0
+      }
+    ],
+    "cracks": [
+      {
+        "id": "zoneB_water_crack",
+        "type": "crack",
+        "surface": "roof",
+        "x": 7.4,
+        "y": -0.15,
+        "z": 1.56,
+        "radius": 0.9,
+        "width_mm": 5.8,
+        "length_m": 0.65,
+        "growth_mm_per_day": 1.6
+      },
+      {
+        "id": "zoneC_roof_fracture",
+        "type": "crack",
+        "surface": "roof",
+        "x": 11.8,
+        "y": 0.05,
+        "z": 1.55,
+        "radius": 0.9,
+        "width_mm": 11.5,
+        "length_m": 0.95,
+        "growth_mm_per_day": 4.2
+      },
+      {
+        "id": "zoneC_rib_spalling",
+        "type": "crack",
+        "surface": "right_wall",
+        "x": 12.0,
+        "y": -0.96,
+        "z": 0.5,
+        "radius": 0.9,
+        "width_mm": 8.4,
+        "length_m": 0.72,
+        "growth_mm_per_day": 2.9
+      }
+    ],
+    "microseismic_zones": [
+      {
+        "id": "zoneB_seismic_low",
+        "type": "microseismic",
+        "x": 7.5,
+        "y": 0.0,
+        "radius": 1.8,
+        "energy_j": 320.0,
+        "peak_freq_hz": 52.0,
+        "event_rate_per_min": 2.8,
+        "b_value": 0.92
+      },
+      {
+        "id": "zoneC_seismic_critical",
+        "type": "microseismic",
+        "x": 11.8,
+        "y": 0.0,
+        "radius": 2.6,
+        "energy_j": 4800.0,
+        "peak_freq_hz": 24.0,
+        "event_rate_per_min": 14.5,
+        "b_value": 0.48
+      }
+    ]
+  }
+}

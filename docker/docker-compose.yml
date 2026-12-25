@@ -1,0 +1,42 @@
+services:
+  # GUI mode (Linux X11 / Windows WSL2 WSLg)
+  lunqu_sim_gui:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: lunqu-mine-sim:jazzy
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-0}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ../ros2_ws/src:/workspace/ros2_ws/src:rw
+      - ../evaluation:/workspace/evaluation:rw
+    command: >
+      ros2 launch lunqu_slam_nav full_mine_sim.launch.py
+        scenario:=${SCENARIO:-complex_oil_rock}
+        slam_mode:=${SLAM_MODE:-fusion}
+        headless:=false
+
+  # Headless server / CI mode (no display or GPU needed)
+  lunqu_sim_headless:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: lunqu-mine-sim:jazzy
+    network_mode: host
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - LIBGL_ALWAYS_SOFTWARE=1
+    volumes:
+      - ../evaluation:/workspace/evaluation:rw
+    command: >
+      ros2 launch lunqu_slam_nav full_mine_sim.launch.py
+        scenario:=${SCENARIO:-disaster_multimodal}
+        slam_mode:=${SLAM_MODE:-fusion}
+        headless:=true
+        enable_nav2:=false

@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================================================================== -->
+  <!-- Reserved 4-DoF Lightweight Inspection Manipulator Stub                -->
+  <!-- Activated with enable_arm:=true for Phase-2 Agent + VLA Embodiment    -->
+  <!-- Tasks: valve turn, sensor placement, roof probe, obstacle clearing    -->
+  <!-- ===================================================================== -->
+  <xacro:macro name="lunqu_inspection_arm" params="parent">
+
+    <link name="arm_base_link">
+      <visual>
+        <origin xyz="0 0 0.02"/>
+        <geometry><cylinder radius="0.024" length="0.04"/></geometry>
+        <material name="lunqu_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.02"/>
+        <geometry><cylinder radius="0.024" length="0.04"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.12"/>
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+      </inertial>
+    </link>
+
+    <joint name="arm_joint_1_yaw" type="revolute">
+      <parent link="${parent}"/>
+      <child link="arm_base_link"/>
+      <origin xyz="0 0 0.004" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-2.6" upper="2.6" effort="5.0" velocity="1.5"/>
+    </joint>
+
+    <link name="arm_upper_link">
+      <visual>
+        <origin xyz="0 0 0.065"/>
+        <geometry><box size="0.022 0.022 0.13"/></geometry>
+        <material name="lunqu_amber"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.065"/>
+        <geometry><box size="0.022 0.022 0.13"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.10"/>
+        <inertia ixx="0.00015" ixy="0" ixz="0" iyy="0.00015" iyz="0" izz="0.00005"/>
+      </inertial>
+    </link>
+
+    <joint name="arm_joint_2_shoulder" type="revolute">
+      <parent link="arm_base_link"/>
+      <child link="arm_upper_link"/>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-1.4" upper="1.4" effort="6.0" velocity="1.2"/>
+    </joint>
+
+    <link name="arm_forearm_link">
+      <visual>
+        <origin xyz="0 0 0.055"/>
+        <geometry><box size="0.018 0.018 0.11"/></geometry>
+        <material name="lunqu_blue"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.055"/>
+        <geometry><box size="0.018 0.018 0.11"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.08"/>
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.00004"/>
+      </inertial>
+    </link>
+
+    <joint name="arm_joint_3_elbow" type="revolute">
+      <parent link="arm_upper_link"/>
+      <child link="arm_forearm_link"/>
+      <origin xyz="0 0 0.13" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-2.1" upper="2.1" effort="4.0" velocity="1.5"/>
+    </joint>
+
+    <link name="arm_ee_link">
+      <visual>
+        <origin xyz="0 0 0.025"/>
+        <geometry><box size="0.028 0.048 0.04"/></geometry>
+        <material name="lunqu_red"/>
+      </visual>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="0.00004" ixy="0" ixz="0" iyy="0.00004" iyz="0" izz="0.00004"/>
+      </inertial>
+    </link>
+
+    <joint name="arm_joint_4_wrist" type="revolute">
+      <parent link="arm_forearm_link"/>
+      <child link="arm_ee_link"/>
+      <origin xyz="0 0 0.11" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-1.8" upper="1.8" effort="2.5" velocity="2.0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>

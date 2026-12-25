@@ -1,0 +1,62 @@
+# Lunqu (轮曲) Mine Inspection Rover — Calibrated Hardware Parameters
+# Source of truth synced from zwy329956-bit/xunjianending (2026-12实测标定)
+
+rover:
+  name: "lunqu_rover"
+  chassis:
+    length_m: 0.24          # 含前后防撞与屏幕支架总长 (车体核心 0.20 m)
+    width_m: 0.15           # 车体主框宽
+    height_m: 0.085         # 底盘箱体高
+    ground_clearance_m: 0.032
+    mass_kg: 3.2            # 含 12V 电池 + Pi 5 + STM32 + 7寸屏 + 雷达
+  tracks:
+    geometric_gauge_m: 0.185   # 机械实测左右履带中心距
+    effective_gauge_m: 0.245   # 原地转向标定有效轨距 (+32% 履带刮擦打滑修正)
+    wheel_radius_m: 0.0325     # 主动轮半径 (周长 ~0.204 m -> 1804/0.204 ≈ 8843 counts/m)
+    track_width_m: 0.038
+    counts_per_rev: 1804       # 4 倍频霍尔编码器
+    counts_per_m: 8860.0       # 实测标定值 (卷尺 66.5cm / 203cm 互证)
+    max_counts_per_s: 4300.0   # 对应 ~0.485 m/s
+    min_counts_per_s: 700.0    # PWM=200 死区下限 (~0.079 m/s)
+    default_cruise_mps: 0.18
+  sensors:
+    lidar_ld14p:
+      frame_id: "laser"
+      xyz: [0.02, 0.0, 0.24]   # 雷达扫描面离地 24 cm (docs/巷道建图-场景与计划.md)
+      rate_hz: 6.0
+      samples: 667
+      min_range_m: 0.12
+      max_range_m: 8.0
+      carto_match_max_range_m: 3.0
+    top_camera_imx219:
+      frame_id: "top_cam_link"
+      xyz: [0.05, 0.0, 0.17]
+      pitch_rad: -1.15         # 仰拍巷道顶板 (约 66° 上仰角)
+      hfov_rad: 1.082          # ~62° (1x 默认视场)
+      width: 640
+      height: 480
+    side_camera_usb:
+      frame_id: "side_cam_link"
+      xyz: [0.0, -0.085, 0.14]
+      yaw_rad: -1.5708         # 朝右侧巷壁抓拍裂缝
+      hfov_rad: 1.22
+      width: 640
+      height: 480
+    front_rgbd:
+      frame_id: "front_rgbd_link"
+      xyz: [0.125, 0.0, 0.135]
+      hfov_rad: 1.396          # 80° 用于识别前方积水/油水反光区与石块
+      width: 640
+      height: 480
+    ultrasonic_hcsr04:
+      frame_id: "sonar_link"
+      xyz: [0.125, 0.0, 0.07]
+      min_range_m: 0.03
+      max_range_m: 4.0
+    imu_virtual:
+      frame_id: "imu_link"
+      xyz: [0.0, 0.0, 0.09]
+      rate_hz: 100.0
+    arm_mount:
+      frame_id: "arm_mount_link"
+      xyz: [0.06, 0.0, 0.155]  # 预留轻型巡检机械臂安装法兰 (VLA 具身操作扩展)

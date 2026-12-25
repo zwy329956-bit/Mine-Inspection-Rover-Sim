@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+install/
+log/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Simulation runtime logs & bags
+*.bag
+rosbag2_*/
+*.pbstream
+evaluation/results/*.png
+evaluation/results/*.csv
+evaluation/results/*.json
+!evaluation/results/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.swo
+.env
