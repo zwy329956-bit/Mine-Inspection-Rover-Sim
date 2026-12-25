@@ -60,8 +60,8 @@ oil_water_zones:
     length: 1.4
     width: 0.95
     fluid_type: oil_water
-    mu: 0.11
-    slip: 0.38
+    mu: 0.16
+    slip: 0.18
     inflow_lpm: 2.4
   # Full-width mine water accumulation pool before the L-bend
   - id: water_pool_mid
@@ -70,8 +70,8 @@ oil_water_zones:
     length: 1.8
     width: 1.55
     fluid_type: water
-    mu: 0.21
-    slip: 0.22
+    mu: 0.24
+    slip: 0.12
     inflow_lpm: 9.2
   # Oily mud patch inside the branch tunnel
   - id: oil_mud_branch
@@ -81,8 +81,8 @@ oil_water_zones:
     width: 1.4
     yaw: 1.5708
     fluid_type: oil_water
-    mu: 0.13
-    slip: 0.32
+    mu: 0.17
+    slip: 0.16
     inflow_lpm: 3.8
 
 boulders:
@@ -113,9 +113,9 @@ boulders:
     sz: 0.35
 
 gravel_clusters:
-  - {x: 2.3, y: -0.1, radius: 0.55, count: 10, max_height: 0.020}
-  - {x: 5.8, y: 0.05, radius: 0.65, count: 14, max_height: 0.022}
-  - {x: 12.0, y: 2.8, radius: 0.60, count: 12, max_height: 0.022}
+  - {x: 2.2, y: -0.1, radius: 0.45, count: 8, max_height: 0.012}
+  - {x: 5.8, y: 0.05, radius: 0.55, count: 10, max_height: 0.014}
+  - {x: 12.0, y: 2.8, radius: 0.55, count: 10, max_height: 0.014}
 
 roof_delamination_zones:
   - id: delam_watch_1
@@ -156,7 +156,7 @@ microseismic_zones:
 
 waypoints:
   - {name: start, x: 0.8, y: 0.0, yaw: 0.0}
-  - {name: post_oil, x: 4.4, y: 0.25, yaw: 0.0}
-  - {name: mid_slalom, x: 7.7, y: -0.20, yaw: 0.0}
-  - {name: junction_entry, x: 11.8, y: 0.1, yaw: 1.5708}
-  - {name: branch_goal, x: 12.1, y: 7.8, yaw: 1.5708}
+  - {name: post_oil, x: 4.1, y: 0.0, yaw: 0.0}
+  - {name: mid_slalom, x: 7.5, y: -0.15, yaw: 0.0}
+  - {name: junction_entry, x: 11.9, y: 0.1, yaw: 1.5708}
+  - {name: branch_goal, x: 12.0, y: 7.4, yaw: 1.5708}

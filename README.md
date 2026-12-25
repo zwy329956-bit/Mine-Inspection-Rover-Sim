@@ -35,29 +35,39 @@ Mine-Inspection-Rover-Sim/
 ├── ros2_ws/src/
 │   ├── lunqu_description/            # 实机标定 URDF/Xacro（LD14P / 双摄 / 超声 / IMU / 预留 4-DoF 机械臂挂点）
 │   ├── lunqu_mine_world/             # 参数化复杂矿道 SDF + 灾害真值 + 2D GT 地图生成器与 3 套预设场景
-│   ├── lunqu_slam_nav/               # Gazebo Bringup、Cartographer(纯雷达 vs 融合)、IMU-EKF、带语义代价层 Nav2
+│   ├── lunqu_slam_nav/               # Gazebo Bringup、Cartographer(纯雷达 vs 抗打滑 LiDAR+IMU)、EKF、带语义代价层 Nav2
+│   ├── lunqu_patrol/                 # 自主巡检避障任务节点 + 独立底层安全守护（20Hz 硬急停/看门狗/IMU滑移限速）
 │   ├── lunqu_hazards/                # 四类灾害虚拟传感、油水滑移率监测、Nav2 语义点云注入、:8002 实车兼容桥
 │   ├── lunqu_agent/                  # 多源灾害 Agent Skills（离层/涌水/微震/裂缝/耦合预测）与 ROS 2 决策节点
 │   └── lunqu_vla_interface/          # Agent + VLA 观测/动作块协议与同步示范轨迹录制器
-├── isaac_sim/                        # NVIDIA Isaac Sim URDF->USD 转换、ROS 2 话题对齐契约与 Isaac Lab RL 模板
-├── evaluation/                       # ATE/RPE 轨迹精度与滑移率评测、零依赖冒烟测试集
-├── scripts/                          # 世界生成、Docker GUI 启动、端到端无头 CI 验收脚本
-└── docs/                             # 竞赛拔高路线图、Isaac Sim 迁移指南、灾害建模说明、消融实验方案
+├── isaac_sim/                        # NVIDIA Isaac Sim 迁移套件（按评审结论延后至视觉与 Agent 闭环后启用）
+├── evaluation/                       # Phase 1 定量基准分析/绘图脚本、ATE/RPE 评测与自动化冒烟测试
+├── scripts/                          # 世界生成、Docker GUI 启动、端到端无头 CI 与 Phase 1 实跑基准脚本
+└── docs/                             # Phase 1 实跑报告、Phase 2 视觉闭环细则、架构路线图与灾害建模说明
 ```
 
 ---
 
-## 内置 3 套复杂矿道仿真场景
+## 内置 3 套煤矿巷道仿真场景（含井下标志性支护与管线）
+
+每条巷道均自动生成 **U29 钢拱棚支护、右帮红/蓝/绿/白四色矿用管路、左肩黄色局部通风风筒、防爆矿灯罩、右帮排水沟、三色顶板离层指示仪、0.2 mm 低摩擦油水膜与冒落煤矸石**：
 
 | 场景名 (`scenario:=`) | 巷道结构与环境特征 | 典型用途 |
 | :--- | :--- | :--- |
-| `straight_baseline` | 12 m 拱形直巷 + U 型钢支护 + 轻度顶板/侧壁裂缝 | 2D LiDAR 建图基线校准（对标实机 2.86 m 模拟巷道升级版） |
-| `complex_oil_rock` | **L 型转弯矿道** + 非对称油污低摩擦区(`μ=0.11`) + 积水池(`μ=0.21`) + 4 处交错冒落巨石 + 36 块碎石 + 煤尘雾效 | **主力调试场景**：SLAM 融合消融、油水打滑分析、Nav2 绕石块+避油水验证 |
+| `straight_baseline` | 12 m 半圆拱直巷 + U 型钢支护 + 轻度顶板/侧壁裂缝 | 2D LiDAR 建图基线校准（对标实机 2.86 m 模拟巷道升级版） |
+| `complex_oil_rock` | **L 型转弯矿道** + 非对称油污低摩擦膜(`μ=0.16`) + 积水池(`μ=0.24`) + 4 处交错冒落巨石 + 28 块碎石 + 煤尘雾效 | **主力实跑场景**：SLAM/EKF 融合消融、油水打滑分析、自主巡检绕石块+避油水验证 |
 | `disaster_multimodal` | 16 m 弯道全灾害压力场：Zone A（油污+碎石）→ Zone B（**涌水+裂隙突水前兆耦合**）→ Zone C（**离层+微震+顶板裂缝冒顶高危耦合**） | **竞赛拔高场景**：验证 Agent 动态组合 Skills、多源耦合预警与紧急后撤/重规划 |
 
 <p align="center">
   <a href="docs/img/mine-scenarios-overview.png"><img src="docs/img/mine-scenarios-overview.png" width="880" alt="复杂煤矿巷道与多源灾害仿真基准场景总览"></a><br>
   <sub>程序化生成的 2 cm/px 巷道真值栅格与灾害分布图（由 <code>generate_mine_world.py</code> + <code>render_scenarios_figure.py</code> 自动生成）</sub>
+</p>
+
+### Phase 1 实跑验证结果速览（Gazebo Harmonic 真实物理基准）
+
+<p align="center">
+  <a href="docs/img/phase1-sim-benchmark.png"><img src="docs/img/phase1-sim-benchmark.png" width="880" alt="Phase 1 自主巡检、定位消融、油水滑移与独立急停实跑结果"></a><br>
+  <sub>详见 <a href="docs/phase1-verification-report.md"><strong>Phase 1 实跑验证报告</strong></a>：8.04 m 压测中 IMU-EKF 将航向误差从 <code>81.1°</code> 降至 <code>0.10°</code>，抗打滑 SLAM ATE 稳在 <code>7.3–8.5 cm</code>；避油模式使油水暴露帧数下降 <code>94.1%</code>；无 Agent 独立急停在 <code>0.296 m</code> 处刹停零碰撞。</sub>
 </p>
 
 ---
@@ -67,45 +77,29 @@ Mine-Inspection-Rover-Sim/
 ### 1. 本地带 3D 画面启动（Ubuntu X11 或 Windows WSL2/WSLg）
 
 ```bash
-# 默认启动 complex_oil_rock 复杂油水石块场景 + 融合 SLAM + Nav2 + 灾害传感 + Agent + :8002 实车桥
+# 默认启动 complex_oil_rock 复杂油水石块场景 + 抗打滑 SLAM + Nav2 + 灾害传感 + Agent + :8002 实车桥
 bash scripts/run_sim_docker.sh complex_oil_rock fusion
 
-# 切换为纯 2D LiDAR 基线（复现当前无 IMU 实车做消融对比）
-bash scripts/run_sim_docker.sh complex_oil_rock pure_lidar
-
-# 切换为多源耦合灾害场景
-bash scripts/run_sim_docker.sh disaster_multimodal fusion
+# 开启自主巡检与独立底层安全守护（无需人工遥控）
+ros2 launch lunqu_slam_nav full_mine_sim.launch.py \
+  scenario:=complex_oil_rock slam_mode:=fusion enable_safety:=true enable_patrol:=true enable_nav2:=false
 ```
 
-进入容器后可单独打开键盘遥控或 RViz2 观察建图与语义避障：
-
-```bash
-docker exec -it $(docker ps -qf ancestor=lunqu-mine-sim:jazzy) bash -lc \
-  "source /opt/ros/jazzy/setup.bash && ros2 run teleop_twist_keyboard teleop_twist_keyboard"
-
-# 查看实车兼容的 10 Hz 遥测 JSON（可直接对接 xunjianending / Pi 5 前端）
-curl -s http://127.0.0.1:8002/data
-```
-
-### 2. 无 GPU 服务器 / 云端无头一键验收
+### 2. 无 GPU 服务器 / 云端一键复现 Phase 1 全部基准测试
 
 ```bash
 docker build -t lunqu-mine-sim:jazzy -f docker/Dockerfile .
-docker run --rm lunqu-mine-sim:jazzy bash /workspace/scripts/run_headless_ci.sh
-```
-
-### 3. 开启预留机械臂（为 Phase-2 VLA 操控做准备）
-
-```bash
-ros2 launch lunqu_slam_nav full_mine_sim.launch.py \
-  scenario:=disaster_multimodal enable_arm:=true
+docker run --rm -v "$PWD/evaluation/results:/host_results" lunqu-mine-sim:jazzy \
+  bash /workspace/scripts/run_phase1_benchmarks.sh /host_results
 ```
 
 ---
 
 ## 详细技术文档索引
 
+- **[Phase 1 实跑验证报告（煤矿巷道自主巡检、油水打滑与独立急停）](docs/phase1-verification-report.md)**
+- **[Phase 2 实施细则（裂缝与油水真实视觉闭环 · Colab A100 训练规划）](docs/phase2-vision-closed-loop-plan.md)**
 - **[竞赛拔高技术架构与路线图（Agent Skills + 机械臂 VLA）](docs/architecture-roadmap.md)**
-- **[Gazebo → NVIDIA Isaac Sim / Isaac Lab 迁移与 RTX 油水配置指南](docs/isaac-sim-migration.md)**
 - **[复杂巷道工况与四类多源灾害物理/耦合建模说明](docs/hazard-modeling.md)**
+- **[Gazebo → NVIDIA Isaac Sim / Isaac Lab 迁移指南（后期启用）](docs/isaac-sim-migration.md)**
 - **[竞赛答辩与论文用 4 组定量消融实验方案](docs/experiments-plan.md)**

@@ -27,6 +27,7 @@ sys.path.insert(0, str(REPO_ROOT / "ros2_ws/src/lunqu_mine_world"))
 sys.path.insert(0, str(REPO_ROOT / "ros2_ws/src/lunqu_hazards"))
 sys.path.insert(0, str(REPO_ROOT / "ros2_ws/src/lunqu_agent"))
 sys.path.insert(0, str(REPO_ROOT / "ros2_ws/src/lunqu_vla_interface"))
+sys.path.insert(0, str(REPO_ROOT / "ros2_ws/src/lunqu_patrol"))
 sys.path.insert(0, str(REPO_ROOT / "isaac_sim"))
 sys.path.insert(0, str(REPO_ROOT / "evaluation"))
 
@@ -36,6 +37,7 @@ from lunqu_hazards.hazard_sensor_node import sample_hazards_at_pose
 from lunqu_agent.orchestrator import MineDisasterAgentOrchestrator
 from lunqu_agent.skills import TOOL_SCHEMAS
 from lunqu_vla_interface.vla_protocol import SafeFallbackVLAPolicy, VLAObservation
+from lunqu_patrol.safety_supervisor_node import arbitrate_safety_command
 from isaac_lab_env_stub import LunquMineIsaacLabCfg
 from eval_slam_nav import compute_ate_rpe
 
@@ -127,9 +129,26 @@ def test_vla_and_eval() -> None:
     print("[PASS] VLA protocol, Isaac Lab cfg, and ATE/RPE metrics verified")
 
 
+def test_safety_supervisor() -> None:
+    # 1. Watchdog > 0.6s forces immediate zero stop
+    vx, wz, st = arbitrate_safety_command(0.3, 0.2, cmd_age_s=0.75, front_min_m=2.0, yaw_slip_rad_s=0.0)
+    assert vx == 0.0 and wz == 0.0 and st == "WATCHDOG_STOP"
+    # 2. Front obstacle < 0.28 m triggers HARD_ESTOP even if Agent says scale=1.0
+    vx, wz, st = arbitrate_safety_command(0.3, 0.2, cmd_age_s=0.05, front_min_m=0.21, yaw_slip_rad_s=0.0, agent_speed_scale=1.0)
+    assert vx == 0.0 and st == "HARD_ESTOP"
+    # 3. Reverse escape still allowed when front is blocked
+    vx, wz, st = arbitrate_safety_command(-0.15, 0.0, cmd_age_s=0.05, front_min_m=0.21, yaw_slip_rad_s=0.0)
+    assert vx < 0.0 and st == "OK"
+    # 4. IMU yaw slip triggers independent SLIP_GUARD speed clamp
+    vx, wz, st = arbitrate_safety_command(0.30, 0.50, cmd_age_s=0.05, front_min_m=2.0, yaw_slip_rad_s=0.35)
+    assert vx < 0.16 and st == "SLIP_GUARD"
+    print("[PASS] Independent safety supervisor: WATCHDOG_STOP, HARD_ESTOP, reverse escape & SLIP_GUARD verified")
+
+
 def main() -> None:
     manifests = test_world_generation()
     test_slip_monitor()
+    test_safety_supervisor()
     test_agent_multimodal_orchestration(manifests["disaster_multimodal"])
     test_vla_and_eval()
     print("\nALL SMOKE TESTS PASSED SUCCESSFULLY.")

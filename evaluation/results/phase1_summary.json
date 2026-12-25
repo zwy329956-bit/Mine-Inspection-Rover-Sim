@@ -1,0 +1,110 @@
+{
+  "run_fusion_avoid": {
+    "samples": 588,
+    "duration_s": 70.474,
+    "distance_traveled_m": 4.671,
+    "final_gt_xy": [
+      5.2732,
+      0.0919
+    ],
+    "waypoints_reached": 1,
+    "wheel_odom_ate_rpe": {
+      "samples": 588,
+      "ate_rmse_m": 1.698,
+      "ate_max_m": 2.2557,
+      "rpe_rmse_m": 0.0027
+    },
+    "ekf_fusion_ate_rpe": {
+      "samples": 588,
+      "ate_rmse_m": 0.5396,
+      "ate_max_m": 1.1692,
+      "rpe_rmse_m": 0.0032
+    },
+    "slam_tf_ate_rpe": {
+      "samples": 586,
+      "ate_rmse_m": 0.0847,
+      "ate_max_m": 0.1873,
+      "rpe_rmse_m": 0.0105
+    },
+    "wheel_yaw_rmse_deg": 83.51,
+    "ekf_yaw_rmse_deg": 0.13,
+    "min_front_clearance_m": 0.58,
+    "oil_water_samples": 11,
+    "dry_mean_slip": 0.0815,
+    "oil_mean_slip": 0.0122,
+    "oil_max_slip": 0.0304,
+    "dry_mean_yaw_slip": 0.0868,
+    "oil_mean_yaw_slip": 0.0167,
+    "agent_skills_triggered": [
+      "assess_roof_delamination",
+      "assess_water_oil_inrush",
+      "predict_coupled_disaster"
+    ],
+    "agent_actions_seen": [
+      "CONTINUE",
+      "REROUTE_AVOID",
+      "SLOW_INSPECT"
+    ],
+    "hard_estops": 0
+  },
+  "run_pure_oil_stress": {
+    "samples": 547,
+    "duration_s": 70.618,
+    "distance_traveled_m": 8.036,
+    "final_gt_xy": [
+      8.6732,
+      -0.1358
+    ],
+    "waypoints_reached": 2,
+    "wheel_odom_ate_rpe": {
+      "samples": 547,
+      "ate_rmse_m": 3.5869,
+      "ate_max_m": 7.2995,
+      "rpe_rmse_m": 0.002
+    },
+    "ekf_fusion_ate_rpe": {
+      "samples": 547,
+      "ate_rmse_m": 0.2172,
+      "ate_max_m": 0.3068,
+      "rpe_rmse_m": 0.0028
+    },
+    "slam_tf_ate_rpe": {
+      "samples": 545,
+      "ate_rmse_m": 0.0726,
+      "ate_max_m": 0.1992,
+      "rpe_rmse_m": 0.0225
+    },
+    "wheel_yaw_rmse_deg": 81.12,
+    "ekf_yaw_rmse_deg": 0.1,
+    "min_front_clearance_m": 0.593,
+    "oil_water_samples": 187,
+    "dry_mean_slip": 0.0566,
+    "oil_mean_slip": 0.0117,
+    "oil_max_slip": 0.3944,
+    "dry_mean_yaw_slip": 0.0437,
+    "oil_mean_yaw_slip": 0.0049,
+    "agent_skills_triggered": [
+      "assess_crack_severity",
+      "assess_roof_delamination",
+      "assess_water_oil_inrush",
+      "predict_coupled_disaster"
+    ],
+    "agent_actions_seen": [
+      "CONTINUE",
+      "REROUTE_AVOID",
+      "SLOW_INSPECT"
+    ],
+    "hard_estops": 0
+  },
+  "run_estop_verify": {
+    "samples": 153,
+    "triggered": true,
+    "trigger_time_s": 7.159,
+    "trigger_front_m": 0.296,
+    "min_front_sensor_m": 0.293,
+    "final_gt_x": 4.2532,
+    "final_v_gt_mps": 0.0,
+    "stopped_before_boulder": true,
+    "est_bumper_clearance_m": 0.297
+  }
+}

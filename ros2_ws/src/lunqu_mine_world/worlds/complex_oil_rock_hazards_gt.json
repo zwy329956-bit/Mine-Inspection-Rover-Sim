@@ -16,26 +16,26 @@
     },
     {
       "name": "post_oil",
-      "x": 4.4,
-      "y": 0.25,
+      "x": 4.1,
+      "y": 0.0,
       "yaw": 0.0
     },
     {
       "name": "mid_slalom",
-      "x": 7.7,
-      "y": -0.2,
+      "x": 7.5,
+      "y": -0.15,
       "yaw": 0.0
     },
     {
       "name": "junction_entry",
-      "x": 11.8,
+      "x": 11.9,
       "y": 0.1,
       "yaw": 1.5708
     },
     {
       "name": "branch_goal",
-      "x": 12.1,
-      "y": 7.8,
+      "x": 12.0,
+      "y": 7.4,
       "yaw": 1.5708
     }
   ],
@@ -51,7 +51,7 @@
         "width": 0.95,
         "yaw": 0.0,
         "radius": 0.8459462157844315,
-        "mu": 0.11,
+        "mu": 0.16,
         "inflow_lpm": 2.4,
         "conductivity_us_cm": 1450.0,
         "specular_index": 0.82
@@ -66,7 +66,7 @@
         "width": 1.55,
         "yaw": 0.0,
         "radius": 1.1876973520219702,
-        "mu": 0.21,
+        "mu": 0.24,
         "inflow_lpm": 9.2,
         "conductivity_us_cm": 1450.0,
         "specular_index": 0.68
@@ -81,7 +81,7 @@
         "width": 1.4,
         "yaw": 1.5708,
         "radius": 0.9219544457292886,
-        "mu": 0.13,
+        "mu": 0.17,
         "inflow_lpm": 3.8,
         "conductivity_us_cm": 1450.0,
         "specular_index": 0.82

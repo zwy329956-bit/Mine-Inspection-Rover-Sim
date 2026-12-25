@@ -104,18 +104,20 @@ def _cyl_model_sdf(
     length: float,
     rgba: Tuple[float, float, float, float],
     yaw: float = 0.0,
+    roll: float = 0.0,
+    pitch: float = 0.0,
     mu: float = 0.85,
     mu2: float = 0.85,
     slip1: float = 0.0,
     slip2: float = 0.0,
     specular: Tuple[float, float, float, float] = (0.15, 0.15, 0.15, 1.0),
+    collision: bool = True,
 ) -> str:
     r, g, b, a = rgba
     sr, sg, sb, sa = specular
-    return f"""  <model name="{name}">
-    <static>true</static>
-    <pose>{x:.4f} {y:.4f} {z:.4f} 0 0 {yaw:.4f}</pose>
-    <link name="link">
+    coll_block = ""
+    if collision:
+        coll_block = f"""
       <collision name="col">
         <geometry><cylinder><radius>{radius:.4f}</radius><length>{length:.4f}</length></cylinder></geometry>
         <surface>
@@ -128,7 +130,11 @@ def _cyl_model_sdf(
             </ode>
           </friction>
         </surface>
-      </collision>
+      </collision>"""
+    return f"""  <model name="{name}">
+    <static>true</static>
+    <pose>{x:.4f} {y:.4f} {z:.4f} {roll:.4f} {pitch:.4f} {yaw:.4f}</pose>
+    <link name="link">{coll_block}
       <visual name="vis">
         <geometry><cylinder><radius>{radius:.4f}</radius><length>{length:.4f}</length></cylinder></geometry>
         <material>
@@ -266,13 +272,53 @@ def build_corridor_segment(
             0.09, width, 0.08, steel_rgba, yaw=yaw, collision=False
         ))
 
-    # Underground tunnel ceiling lamps
+    # Underground tunnel ceiling explosion-proof lamps (fixture housing + point light)
     n_lamps = max(1, int(length / lamp_spacing))
     for i in range(n_lamps):
         frac = (i + 0.5) / float(n_lamps)
         lx = x0 + dx * frac
         ly = y0 + dy * frac
         lights.append(_point_light_sdf(f"seg{seg_idx}_lamp_{i}", lx, ly, height - 0.14, lamp_intensity))
+        models.append(_box_model_sdf(
+            f"seg{seg_idx}_lamp_housing_{i}", lx, ly, height - 0.08,
+            0.22, 0.10, 0.05, (0.98, 0.90, 0.62, 0.95), yaw=yaw, collision=False
+        ))
+
+    # Signature Coal-Mine Roadway Fixtures (visual-only -> zero physics overhead!)
+    # 1. Right-rib 4-color utility pipelines (Red=fire/grout, Blue=compressed air, Green=drainage, White=water)
+    #    Directly mirrors the real simulated mine rib wall in xunjianending/docs/img/robot-prototype.jpg
+    if not open_right and length >= 2.0:
+        pipe_specs = [
+            ("red",   (0.78, 0.14, 0.14, 1.0), 1.08),
+            ("blue",  (0.14, 0.36, 0.78, 1.0), 0.98),
+            ("green", (0.14, 0.58, 0.28, 1.0), 0.88),
+            ("white", (0.86, 0.86, 0.84, 1.0), 0.78),
+        ]
+        pipe_off = width / 2.0 - 0.055
+        px_pipe, py_pipe = cx - nx * pipe_off, cy - ny * pipe_off
+        for pname, prgba, pz in pipe_specs:
+            models.append(_cyl_model_sdf(
+                f"seg{seg_idx}_pipe_{pname}", px_pipe, py_pipe, pz,
+                radius=0.022, length=length * 0.96, rgba=prgba,
+                yaw=yaw, pitch=math.pi / 2.0, collision=False
+            ))
+
+        # Roadside mine drainage gutter along right rib foot
+        gutter_off = width / 2.0 - 0.10
+        models.append(_box_model_sdf(
+            f"seg{seg_idx}_drain_gutter", cx - nx * gutter_off, cy - ny * gutter_off, 0.002,
+            length * 0.98, 0.14, 0.004, (0.06, 0.10, 0.13, 0.85),
+            yaw=yaw, specular=(0.55, 0.60, 0.65, 1.0), collision=False
+        ))
+
+    # 2. Left-shoulder yellow flexible mine ventilation duct (矿用局部通风风筒)
+    if not open_left and length >= 2.0:
+        duct_off = width / 2.0 - 0.18
+        models.append(_cyl_model_sdf(
+            f"seg{seg_idx}_vent_duct", cx + nx * duct_off, cy + ny * duct_off, height - 0.28,
+            radius=0.11, length=length * 0.96, rgba=(0.86, 0.68, 0.12, 1.0),
+            yaw=yaw, pitch=math.pi / 2.0, collision=False
+        ))
 
     return models, lights
 
@@ -400,9 +446,9 @@ def generate_world(scenario_path: Path, out_dir: Path) -> Dict[str, Any]:
             rgba = (0.09, 0.16, 0.22, 0.82)
             spec = (0.70, 0.78, 0.88, 1.0)
 
-        # Slightly raised 3 mm thin surface so wheels contact the low-mu patch directly
+        # Ultra-thin 0.2 mm liquid film so 32.5 mm wheels smoothly enter low-mu oil/water without snagging a vertical curb
         models.append(_box_model_sdf(
-            f"oil_water_patch_{idx}", px, py, 0.0015, sx, sy, 0.003,
+            f"oil_water_patch_{idx}", px, py, 0.0001, sx, sy, 0.0002,
             rgba=rgba, yaw=yaw, static=True, mu=mu, mu2=mu2,
             slip1=slip, slip2=slip, specular=spec, collision=True
         ))
@@ -472,11 +518,17 @@ def generate_world(scenario_path: Path, out_dir: Path) -> Dict[str, Any]:
         dx, dy = float(dz["x"]), float(dz["y"])
         roof_h = float(dz.get("roof_height", 1.6))
         sag_m = float(dz.get("separation_mm", 42.0)) / 1000.0
-        # Sagged roof slab visual indicating delamination
+        # Sagged roof slab visual + coal-mine tri-color roof delamination indicator (顶板离层指示仪)
         models.append(_box_model_sdf(
             f"roof_delam_slab_{idx}", dx, dy, roof_h - 0.06 - sag_m,
             float(dz.get("length", 0.9)), float(dz.get("width", 0.8)), 0.05,
             rgba=(0.55, 0.25, 0.16, 1.0), pitch=0.06, static=True, collision=False
+        ))
+        sep_mm = float(dz.get("separation_mm", 42.0))
+        ind_rgba = (0.88, 0.15, 0.15, 1.0) if sep_mm >= 50.0 else (0.95, 0.75, 0.12, 1.0)
+        models.append(_cyl_model_sdf(
+            f"roof_delam_indicator_{idx}", dx, dy, roof_h - 0.18 - sag_m,
+            radius=0.018, length=0.18, rgba=ind_rgba, collision=False
         ))
         delam_gt.append({
             "id": dz.get("id", f"delam_{idx}"),

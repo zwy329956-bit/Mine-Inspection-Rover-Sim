@@ -15,7 +15,10 @@ rosbag2_*/
 evaluation/results/*.png
 evaluation/results/*.csv
 evaluation/results/*.json
+evaluation/results/*.jsonl
+evaluation/results/*.log
 !evaluation/results/.gitkeep
+!evaluation/results/phase1_summary.json
 
 # IDE & OS
 .vscode/
