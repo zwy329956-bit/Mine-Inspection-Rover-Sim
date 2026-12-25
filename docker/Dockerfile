@@ -11,6 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-jazzy-navigation2 \
       ros-jazzy-robot-localization \
       ros-jazzy-rosbridge-server \
+      ros-jazzy-foxglove-bridge \
+      ros-jazzy-plotjuggler-ros \
+      ros-jazzy-rqt-tf-tree \
+      ros-jazzy-rqt-plot \
       ros-jazzy-teleop-twist-keyboard \
       python3-yaml \
       python3-numpy \

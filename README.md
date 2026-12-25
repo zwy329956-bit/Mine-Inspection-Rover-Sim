@@ -63,6 +63,11 @@ Mine-Inspection-Rover-Sim/
   <sub>程序化生成的 2 cm/px 巷道真值栅格与灾害分布图（由 <code>generate_mine_world.py</code> + <code>render_scenarios_figure.py</code> 自动生成）</sub>
 </p>
 
+<p align="center">
+  <a href="docs/img/gazebo-3d-views.png"><img src="docs/img/gazebo-3d-views.png" width="880" alt="Gazebo Harmonic 3D 煤矿巷道实景：第三人称追随、顶板相机、侧壁相机"></a><br>
+  <sub>Gazebo Harmonic 真实 3D 渲染三视角：3D 轮曲小车（含车灯光束、LD14P、双摄、7 寸屏）行驶在带 U29 拱棚、四色管路、黄色风筒、油污区与冒落石块的煤矿巷道内（详见 <a href="docs/3d-visualization-guide.md">3D 可视化与参数转换调试指南</a>）</sub>
+</p>
+
 ### Phase 1 实跑验证结果速览（Gazebo Harmonic 真实物理基准）
 
 <p align="center">
@@ -74,15 +79,14 @@ Mine-Inspection-Rover-Sim/
 
 ## 快速启动（Docker 一键运行）
 
-### 1. 本地带 3D 画面启动（Ubuntu X11 或 Windows WSL2/WSLg）
+### 1. 本地 3D 工作台（Gazebo 3D + RViz2 3D + Foxglove `:8765` 一键齐开）
 
 ```bash
-# 默认启动 complex_oil_rock 复杂油水石块场景 + 抗打滑 SLAM + Nav2 + 灾害传感 + Agent + :8002 实车桥
-bash scripts/run_sim_docker.sh complex_oil_rock fusion
-
-# 开启自主巡检与独立底层安全守护（无需人工遥控）
-ros2 launch lunqu_slam_nav full_mine_sim.launch.py \
-  scenario:=complex_oil_rock slam_mode:=fusion enable_safety:=true enable_patrol:=true enable_nav2:=false
+# 推荐：一次打开 Gazebo 3D、RViz2 3D（含 TF/雷达/建图）并开启 Foxglove WebSocket (:8765)
+docker run --rm -it --network host \
+  -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
+  lunqu-mine-sim:jazzy \
+  ros2 launch lunqu_slam_nav sim_3d_studio.launch.py scenario:=complex_oil_rock enable_patrol:=true
 ```
 
 ### 2. 无 GPU 服务器 / 云端一键复现 Phase 1 全部基准测试
@@ -97,6 +101,7 @@ docker run --rm -v "$PWD/evaluation/results:/host_results" lunqu-mine-sim:jazzy 
 
 ## 详细技术文档索引
 
+- **[3D 可视化与参数转换调试指南（Gazebo / RViz2 / Foxglove / PlotJuggler）](docs/3d-visualization-guide.md)**
 - **[Phase 1 实跑验证报告（煤矿巷道自主巡检、油水打滑与独立急停）](docs/phase1-verification-report.md)**
 - **[Phase 2 实施细则（裂缝与油水真实视觉闭环 · Colab A100 训练规划）](docs/phase2-vision-closed-loop-plan.md)**
 - **[竞赛拔高技术架构与路线图（Agent Skills + 机械臂 VLA）](docs/architecture-roadmap.md)**
